@@ -40,7 +40,9 @@ body{
 .hero-badges{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
 .badge{font-family:'Cinzel',serif;font-weight:700;font-size:.85rem;letter-spacing:.03em;
   padding:6px 14px;border-radius:20px;background:rgba(20,12,4,.55);color:var(--gold);
-  border:1px solid rgba(255,216,107,.5);backdrop-filter:blur(2px);}
+  border:1px solid rgba(255,216,107,.5);backdrop-filter:blur(2px);
+  display:inline-flex;align-items:center;}
+.ico{width:1em;height:1em;vertical-align:-.14em;margin-right:.3em;flex-shrink:0;}
 
 /* ===== LAYOUT ===== */
 .wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:28px 16px 60px;}

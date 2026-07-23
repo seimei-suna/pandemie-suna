@@ -7,6 +7,17 @@
   var sb = null;
   var lastTeams = [];
 
+  var _S = 'class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  var ICO_WARN = '<svg ' + _S + '><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r="0.6" fill="currentColor" stroke="none"/></svg>';
+  var ICO_OK = '<svg ' + _S + '><path d="M5 13l4 4L19 7"/></svg>';
+  var ICO_LOADING = '<svg ' + _S + '><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>';
+
+  function escapeHtml(text) {
+    var d = document.createElement('div');
+    d.textContent = text == null ? '' : text;
+    return d.innerHTML;
+  }
+
   function initSupabase() {
     if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') return null;
     try { return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { return null; }
@@ -68,21 +79,21 @@
     el('submitBtn').textContent = full ? 'Complet — plus de place pour une équipe' : 'Inscrire l\'équipe';
   }
 
-  function showStatus(msg, cls) {
+  function showStatus(html, cls) {
     var st = el('cloudStatus');
     st.style.display = 'block';
-    st.textContent = msg;
+    st.innerHTML = html;
     st.className = 'cloud-status' + (cls ? ' ' + cls : '');
   }
 
   function refresh() {
     if (!sb) {
-      showStatus('⚠ Configuration Supabase absente — impossible de charger les inscriptions.', 'warn');
+      showStatus(ICO_WARN + ' Configuration Supabase absente — impossible de charger les inscriptions.', 'warn');
       return Promise.resolve();
     }
     return sb.from(TABLE).select('id').then(function (res) {
       if (res.error) {
-        showStatus('⚠ Erreur de chargement : ' + res.error.message, 'warn');
+        showStatus(ICO_WARN + ' Erreur de chargement : ' + escapeHtml(res.error.message), 'warn');
         return;
       }
       lastTeams = res.data || [];
@@ -128,17 +139,17 @@
 
     var submitBtn = el('submitBtn');
     submitBtn.disabled = true;
-    showStatus('⏳ Envoi en cours...', '');
+    showStatus(ICO_LOADING + ' Envoi en cours...', '');
 
     sb.from(TABLE).insert([{ members: members }]).then(function (res) {
       if (res.error) {
-        showStatus('⚠ Erreur lors de l\'enregistrement : ' + res.error.message, 'warn');
+        showStatus(ICO_WARN + ' Erreur lors de l\'enregistrement : ' + escapeHtml(res.error.message), 'warn');
         submitBtn.disabled = false;
         return;
       }
       el('teamForm').reset();
       buildMemberFields();
-      showStatus('✓ Équipe inscrite avec succès !', 'ok');
+      showStatus(ICO_OK + ' Équipe inscrite avec succès !', 'ok');
       refresh();
     });
   });
