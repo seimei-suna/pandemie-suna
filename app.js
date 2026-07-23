@@ -1,6 +1,7 @@
 (function () {
-  var MAX_PLACES = 50;
+  var MAX_TEAMS = 5;
   var TEAM_SIZE = 5;
+  var MAX_PLACES = MAX_TEAMS * TEAM_SIZE;
   var TABLE = 'pandemie_teams';
 
   var el = function (id) { return document.getElementById(id); };
@@ -65,18 +66,18 @@
     }
   }
 
-  // ── Mise à jour de la barre de places ──
+  // ── Mise à jour de la barre d'équipes ──
   function updatePlaces(teams) {
-    var used = teams.length * TEAM_SIZE;
-    var pct = Math.min(100, Math.round((used / MAX_PLACES) * 100));
+    var usedTeams = teams.length;
+    var usedPlayers = usedTeams * TEAM_SIZE;
+    var pct = Math.min(100, Math.round((usedTeams / MAX_TEAMS) * 100));
     el('placesFill').style.width = pct + '%';
-    el('placesText').textContent = used + ' / ' + MAX_PLACES + ' places prises';
-    el('teamsText').textContent = teams.length + ' équipe' + (teams.length > 1 ? 's' : '') + ' inscrite' + (teams.length > 1 ? 's' : '');
+    el('placesText').textContent = usedTeams + ' / ' + MAX_TEAMS + ' équipes inscrites';
+    el('teamsText').textContent = usedPlayers + ' / ' + MAX_PLACES + ' joueurs';
 
-    var remaining = MAX_PLACES - used;
-    var full = remaining < TEAM_SIZE;
+    var full = usedTeams >= MAX_TEAMS;
     el('submitBtn').disabled = full;
-    el('submitBtn').textContent = full ? 'Complet — plus de place pour une équipe' : 'Inscrire l\'équipe';
+    el('submitBtn').textContent = full ? 'Complet — 5 équipes déjà inscrites' : 'Inscrire l\'équipe';
   }
 
   function showStatus(html, cls) {
@@ -113,9 +114,8 @@
       return;
     }
 
-    var used = lastTeams.length * TEAM_SIZE;
-    if (MAX_PLACES - used < TEAM_SIZE) {
-      errEl.textContent = 'Il ne reste plus assez de places pour inscrire une équipe complète.';
+    if (lastTeams.length >= MAX_TEAMS) {
+      errEl.textContent = 'Les ' + MAX_TEAMS + ' équipes maximum sont déjà inscrites.';
       return;
     }
 

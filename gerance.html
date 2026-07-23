@@ -56,9 +56,9 @@
     <section class="panel">
       <h2>Vue d'ensemble</h2>
       <div class="stats-row">
-        <div class="stat-card"><div class="stat-value" id="statTeams">0</div><div class="stat-label">Équipes inscrites</div></div>
-        <div class="stat-card"><div class="stat-value" id="statPlayers">0 / 50</div><div class="stat-label">Joueurs inscrits</div></div>
-        <div class="stat-card"><div class="stat-value" id="statRemaining">50</div><div class="stat-label">Places restantes</div></div>
+        <div class="stat-card"><div class="stat-value" id="statTeams">0 / 5</div><div class="stat-label">Équipes inscrites</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPlayers">0 / 25</div><div class="stat-label">Joueurs inscrits</div></div>
+        <div class="stat-card"><div class="stat-value" id="statRemaining">5</div><div class="stat-label">Équipes restantes</div></div>
       </div>
     </section>
 
@@ -89,6 +89,7 @@
 (function(){
   var el=function(id){return document.getElementById(id);};
   var sb=null, rows=[];
+  var MAX_TEAMS=5, TEAM_SIZE=5;
 
   function doLogin(){
     var pw=el('pw').value;
@@ -126,9 +127,9 @@
   }
 
   function renderStats(){
-    var teams=rows.length, players=teams*5, remaining=Math.max(0,50-players);
-    el('statTeams').textContent=teams;
-    el('statPlayers').textContent=players+' / 50';
+    var teams=rows.length, players=teams*TEAM_SIZE, remaining=Math.max(0,MAX_TEAMS-teams);
+    el('statTeams').textContent=teams+' / '+MAX_TEAMS;
+    el('statPlayers').textContent=players+' / '+(MAX_TEAMS*TEAM_SIZE);
     el('statRemaining').textContent=remaining;
 
     var rangCounts={Genin:0,Chunin:0,Jonin:0};
