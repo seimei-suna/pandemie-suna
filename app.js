@@ -12,12 +12,6 @@
     try { return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { return null; }
   }
 
-  function escapeHtml(text) {
-    var d = document.createElement('div');
-    d.textContent = text == null ? '' : text;
-    return d.innerHTML;
-  }
-
   // ── Génère les 5 blocs de membres du formulaire ──
   function buildMemberFields() {
     var wrap = el('membersWrap');
@@ -74,31 +68,6 @@
     el('submitBtn').textContent = full ? 'Complet — plus de place pour une équipe' : 'Inscrire l\'équipe';
   }
 
-  // ── Rendu de la liste des équipes ──
-  function renderTeams(teams) {
-    var list = el('teamsList');
-    if (teams.length === 0) {
-      list.innerHTML = '<p class="muted" id="emptyTeams">Aucune équipe inscrite pour le moment.</p>';
-      return;
-    }
-    list.innerHTML = '';
-    teams.slice().reverse().forEach(function (team) {
-      var card = document.createElement('div');
-      card.className = 'team-card';
-      var date = new Date(team.created_at);
-      var dateStr = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-        ' ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      var membersHtml = team.members.map(function (m) {
-        return '<li><strong>' + escapeHtml(m.name) + '</strong> — ' + escapeHtml(m.rang) + ' · ' + escapeHtml(m.spe) +
-          ' <span class="member-role">(joueur : ' + escapeHtml(m.player) + ')</span></li>';
-      }).join('');
-      card.innerHTML =
-        '<div class="team-card-head"><span>Équipe de ' + escapeHtml(team.members[0].player) + '</span><span class="team-date">' + dateStr + '</span></div>' +
-        '<ul class="team-members">' + membersHtml + '</ul>';
-      list.appendChild(card);
-    });
-  }
-
   function showStatus(msg, cls) {
     var st = el('cloudStatus');
     st.style.display = 'block';
@@ -111,14 +80,13 @@
       showStatus('⚠ Configuration Supabase absente — impossible de charger les inscriptions.', 'warn');
       return Promise.resolve();
     }
-    return sb.from(TABLE).select('id,created_at,members').order('created_at', { ascending: true }).then(function (res) {
+    return sb.from(TABLE).select('id').then(function (res) {
       if (res.error) {
         showStatus('⚠ Erreur de chargement : ' + res.error.message, 'warn');
         return;
       }
       lastTeams = res.data || [];
       updatePlaces(lastTeams);
-      renderTeams(lastTeams);
     });
   }
 
