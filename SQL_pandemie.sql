@@ -14,3 +14,6 @@ create policy "insert_pandemie_teams" on pandemie_teams
 
 create policy "read_pandemie_teams" on pandemie_teams
   for select to anon using (true);
+
+create policy "delete_pandemie_teams" on pandemie_teams
+  for delete to anon using (true);

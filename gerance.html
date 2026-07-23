@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gérance — Pandémie de Sunagakure</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="bg-overlay"></div>
+
+<header class="hero hero-small">
+  <div class="hero-scene">
+    <svg class="hero-sun" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="34" fill="url(#sunGrad)"/><defs><radialGradient id="sunGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#ffb84d"/></radialGradient></defs></svg>
+    <svg class="hero-dunes" viewBox="0 0 1200 220" preserveAspectRatio="none">
+      <path d="M0,160 Q150,90 320,140 T650,120 T1000,150 T1200,110 L1200,220 L0,220 Z" fill="#c89b5e" opacity="0.55"/>
+      <path d="M0,190 Q200,130 420,175 T800,160 T1200,180 L1200,220 L0,220 Z" fill="#b5712b" opacity="0.75"/>
+      <path d="M0,210 Q250,175 500,205 T950,195 T1200,210 L1200,220 L0,220 Z" fill="#8a4f1a"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="crest"><svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="30" stroke="#ffd86b" stroke-width="4"/>
+      <path d="M50 22 L58 44 L50 50 L42 44 Z" fill="#ffd86b"/>
+      <path d="M50 78 L42 56 L50 50 L58 56 Z" fill="#ffd86b"/>
+      <circle cx="50" cy="50" r="6" fill="#8a4f1a"/>
+    </svg></div>
+    <h1>Gérance de l'événement</h1>
+    <p class="hero-sub">Pandémie de Sunagakure · Inscriptions</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- LOGIN -->
+  <section class="panel" id="loginPanel">
+    <h2>Accès gérance</h2>
+    <div class="field">
+      <label for="pw">Mot de passe</label>
+      <input type="password" id="pw" placeholder="••••••••">
+    </div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn" id="loginBtn">Accéder</button>
+    </div>
+    <p id="loginErr" class="error"></p>
+    <div style="text-align:center;margin-top:10px;">
+      <a href="index.html" class="back-link">&larr; Retour à la page d'inscription</a>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div id="dash" style="display:none;">
+
+    <section class="panel">
+      <h2>Vue d'ensemble</h2>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-value" id="statTeams">0</div><div class="stat-label">Équipes inscrites</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPlayers">0 / 50</div><div class="stat-label">Joueurs inscrits</div></div>
+        <div class="stat-card"><div class="stat-value" id="statRemaining">50</div><div class="stat-label">Places restantes</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Répartition par rang &amp; spécialité</h2>
+      <div class="stats-row" id="breakdownRow"></div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input type="text" class="search" id="search" placeholder="Rechercher un joueur ou un personnage...">
+        <div class="toolbar-actions">
+          <button class="btn ghost" id="refreshBtn">Actualiser</button>
+          <button class="btn ghost" id="csvBtn">Exporter CSV</button>
+        </div>
+      </div>
+      <div id="teamsAdminList" class="teams-list">
+        <p class="muted">Chargement...</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>Espace gérance · Section Seimei · Sunagakure</footer>
+</main>
+
+<script>
+(function(){
+  var el=function(id){return document.getElementById(id);};
+  var sb=null, rows=[];
+
+  function doLogin(){
+    var pw=el('pw').value;
+    var expected=(typeof GERANT_PASSWORD!=='undefined')?GERANT_PASSWORD:'pandemie2024';
+    if(pw===expected){
+      el('loginPanel').style.display='none';
+      el('dash').style.display='block';
+      init();
+      load();
+    } else {
+      el('loginErr').textContent='Mot de passe incorrect.';
+    }
+  }
+  el('loginBtn').addEventListener('click',doLogin);
+  el('pw').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+
+  function init(){
+    if(typeof SUPABASE_URL==='undefined'||typeof SUPABASE_KEY==='undefined')return;
+    try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){sb=null;}
+  }
+
+  function esc(t){t=(t==null?'':''+t);
+    return t.replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+  function load(){
+    var list=el('teamsAdminList');
+    if(!sb){list.innerHTML='<p class="error">Configuration Supabase absente.</p>';return;}
+    list.innerHTML='<p class="muted">Chargement...</p>';
+    sb.from('pandemie_teams').select('id,created_at,members').order('created_at',{ascending:false}).then(function(res){
+      if(res.error){list.innerHTML='<p class="error">Erreur : '+esc(res.error.message)+'</p>';return;}
+      rows=res.data||[];
+      renderStats();
+      render();
+    });
+  }
+
+  function renderStats(){
+    var teams=rows.length, players=teams*5, remaining=Math.max(0,50-players);
+    el('statTeams').textContent=teams;
+    el('statPlayers').textContent=players+' / 50';
+    el('statRemaining').textContent=remaining;
+
+    var rangCounts={Genin:0,Chunin:0,Jonin:0};
+    var speCounts={'Médecin':0,'Combattant':0,'Éclaireur':0,'Autre':0};
+    rows.forEach(function(t){
+      t.members.forEach(function(m){
+        if(rangCounts[m.rang]!=null)rangCounts[m.rang]++;
+        if(speCounts[m.spe]!=null)speCounts[m.spe]++;
+      });
+    });
+    var html='';
+    Object.keys(rangCounts).forEach(function(k){html+=statCard(k,rangCounts[k]);});
+    Object.keys(speCounts).forEach(function(k){html+=statCard(k,speCounts[k]);});
+    el('breakdownRow').innerHTML=html;
+  }
+
+  function statCard(label,val){
+    return '<div class="stat-card"><div class="stat-value">'+val+'</div><div class="stat-label">'+esc(label)+'</div></div>';
+  }
+
+  function render(){
+    var q=el('search').value.toLowerCase().trim();
+    var list=el('teamsAdminList');
+    var filtered=rows.filter(function(t){
+      if(!q)return true;
+      return t.members.some(function(m){
+        return (m.name||'').toLowerCase().indexOf(q)>=0 || (m.player||'').toLowerCase().indexOf(q)>=0;
+      });
+    });
+    if(filtered.length===0){
+      list.innerHTML='<p class="muted">'+(q?'Aucune équipe ne correspond à cette recherche.':'Aucune équipe inscrite pour le moment.')+'</p>';
+      return;
+    }
+    list.innerHTML='';
+    filtered.forEach(function(team){
+      var date=new Date(team.created_at);
+      var dateStr=date.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      var membersHtml=team.members.map(function(m){
+        return '<li><strong>'+esc(m.name)+'</strong> — '+esc(m.rang)+' · '+esc(m.spe)+' <span class="member-role">(joueur : '+esc(m.player)+')</span></li>';
+      }).join('');
+      var card=document.createElement('div');
+      card.className='team-card';
+      card.innerHTML=
+        '<div class="team-card-head"><span>Équipe de '+esc(team.members[0].player)+'</span><span class="team-date">'+dateStr+'</span></div>'+
+        '<ul class="team-members">'+membersHtml+'</ul>'+
+        '<div style="text-align:right;margin-top:10px;"><button class="btn-del" data-id="'+team.id+'">Supprimer l\'équipe</button></div>';
+      list.appendChild(card);
+    });
+    list.querySelectorAll('.btn-del').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(!confirm('Supprimer définitivement cette équipe ? Cela libère 5 places.'))return;
+        btn.disabled=true;
+        sb.from('pandemie_teams').delete().eq('id',btn.dataset.id).select().then(function(res){
+          if(res.error){alert('Erreur : '+res.error.message);btn.disabled=false;return;}
+          if(!res.data||res.data.length===0){
+            alert('La suppression n\'a rien supprimé — vérifie la policy "delete" sur la table pandemie_teams dans Supabase.');
+            btn.disabled=false;return;
+          }
+          load();
+        });
+      });
+    });
+  }
+
+  el('search').addEventListener('input',render);
+  el('refreshBtn').addEventListener('click',load);
+  el('csvBtn').addEventListener('click',function(){
+    if(!rows.length)return;
+    var lines=[['Date','Personnage','Rang','Spécialité','Joueur'].join(',')];
+    rows.forEach(function(t){
+      var d=new Date(t.created_at).toLocaleString('fr-FR');
+      t.members.forEach(function(m){
+        lines.push([d,m.name,m.rang,m.spe,m.player].map(function(v){
+          v=(''+v).replace(/"/g,'""');
+          return /[",\n]/.test(v)?'"'+v+'"':v;
+        }).join(','));
+      });
+    });
+    var csv=lines.join('\n');
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download='pandemie_suna_inscriptions.csv';a.click();
+  });
+})();
+</script>
+</body>
+</html>

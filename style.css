@@ -116,6 +116,39 @@ select{cursor:pointer;}
 
 footer{text-align:center;margin-top:10px;color:var(--sand-deep);font-style:italic;font-size:.95rem;}
 
+/* ===== GÉRANCE ===== */
+.hero-small{height:200px;}
+.back-link{color:var(--sand-deep);font-size:.92rem;text-decoration:none;font-style:italic;}
+.back-link:hover{color:var(--gold);}
+input[type=password]{
+  width:100%;padding:11px 13px;font-family:'Cormorant Garamond',serif;font-size:1.05rem;
+  background:rgba(20,12,4,.6);color:var(--sand-1);border:1px solid var(--ocre);
+  border-radius:8px;outline:none;transition:.2s;
+}
+input[type=password]:focus{border-color:var(--gold);box-shadow:0 0 12px rgba(255,216,107,.3);}
+
+.stats-row{display:flex;flex-wrap:wrap;gap:12px;}
+.stat-card{flex:1 1 110px;text-align:center;background:rgba(20,12,4,.5);
+  border:1px solid rgba(181,113,43,.4);border-radius:10px;padding:14px 8px;}
+.stat-value{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:700;color:var(--gold);}
+.stat-label{font-size:.8rem;color:var(--sand-deep);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.toolbar-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.search{flex:1 1 220px;padding:11px 13px;font-family:'Cormorant Garamond',serif;font-size:1.05rem;
+  background:rgba(20,12,4,.6);color:var(--sand-1);border:1px solid var(--ocre);border-radius:8px;outline:none;}
+.search:focus{border-color:var(--gold);box-shadow:0 0 12px rgba(255,216,107,.3);}
+
+.btn.ghost{background:transparent;border:1px solid var(--ocre);box-shadow:none;
+  color:var(--sand-1);font-size:.85rem;padding:9px 18px;}
+.btn.ghost:hover{background:rgba(181,113,43,.15);}
+
+.btn-del{font-family:'Cinzel',serif;font-weight:700;font-size:.8rem;letter-spacing:.03em;cursor:pointer;
+  border:1px solid rgba(196,69,58,.5);background:rgba(196,69,58,.12);color:#ffcaa0;
+  border-radius:7px;padding:7px 14px;transition:.2s;}
+.btn-del:hover{background:rgba(196,69,58,.25);}
+.btn-del:disabled{opacity:.5;cursor:not-allowed;}
+
 /* ===== RESPONSIVE ===== */
 @media(max-width:560px){
   .hero{height:280px;}
@@ -123,4 +156,5 @@ footer{text-align:center;margin-top:10px;color:var(--sand-deep);font-style:itali
   .badge{font-size:.78rem;padding:5px 11px;}
   .member-grid{grid-template-columns:1fr;}
   .panel{padding:16px;}
+  .toolbar{flex-direction:column;align-items:stretch;}
 }
