@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandémie de Sunagakure — Inscription</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="bg-overlay"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-scene">
+    <svg class="hero-sun" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="34" fill="url(#sunGrad)"/><defs><radialGradient id="sunGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#ffb84d"/></radialGradient></defs></svg>
+    <svg class="hero-dunes" viewBox="0 0 1200 220" preserveAspectRatio="none">
+      <path d="M0,160 Q150,90 320,140 T650,120 T1000,150 T1200,110 L1200,220 L0,220 Z" fill="#c89b5e" opacity="0.55"/>
+      <path d="M0,190 Q200,130 420,175 T800,160 T1200,180 L1200,220 L0,220 Z" fill="#b5712b" opacity="0.75"/>
+      <path d="M0,210 Q250,175 500,205 T950,195 T1200,210 L1200,220 L0,220 Z" fill="#8a4f1a"/>
+    </svg>
+    <svg class="hero-village" viewBox="0 0 200 90" preserveAspectRatio="xMidYMax meet">
+      <rect x="20" y="40" width="18" height="40" rx="2" fill="#7a3b15"/>
+      <rect x="45" y="25" width="22" height="55" rx="2" fill="#8a4f1a"/>
+      <circle cx="56" cy="20" r="12" fill="#a8632b"/>
+      <rect x="80" y="35" width="16" height="45" rx="2" fill="#7a3b15"/>
+      <rect x="105" y="15" width="24" height="65" rx="2" fill="#8a4f1a"/>
+      <circle cx="117" cy="10" r="13" fill="#a8632b"/>
+      <rect x="140" y="40" width="18" height="40" rx="2" fill="#7a3b15"/>
+      <rect x="165" y="30" width="18" height="50" rx="2" fill="#8a4f1a"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="crest"><svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="30" stroke="#ffd86b" stroke-width="4"/>
+      <path d="M50 22 L58 44 L50 50 L42 44 Z" fill="#ffd86b"/>
+      <path d="M50 78 L42 56 L50 50 L58 56 Z" fill="#ffd86b"/>
+      <circle cx="50" cy="50" r="6" fill="#8a4f1a"/>
+    </svg></div>
+    <h1>PANDÉMIE DE SUNAGAKURE</h1>
+    <p class="hero-sub">Événement médical &amp; enquête · Section Seimei</p>
+    <div class="hero-badges">
+      <span class="badge">⏱ 1h30</span>
+      <span class="badge">🩺 Médical</span>
+      <span class="badge">🔍 Enquête</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- DESCRIPTION -->
+  <section class="panel intro">
+    <h2>L'événement</h2>
+    <p class="lead">Un mal étrange se propage dans les rues de Sunagakure. Les malades s'effondrent un à un, et personne ne sait encore si c'est une épidémie naturelle... ou une arme. Votre équipe de shinobi a <strong>1h30</strong> pour soigner les victimes, remonter la piste de la contamination et découvrir la vérité avant que le village entier ne tombe.</p>
+    <p class="hint">Un événement mêlant soins d'urgence, investigation et tension de groupe — jusqu'à ce qu'on découvre qui, dans l'équipe, joue un autre jeu.</p>
+  </section>
+
+  <!-- PLACES -->
+  <section class="panel places">
+    <h2>Places disponibles</h2>
+    <div class="places-bar">
+      <div class="places-bar-fill" id="placesFill"></div>
+    </div>
+    <div class="places-count">
+      <span id="placesText">0 / 50 places prises</span>
+      <span id="teamsText" class="muted">0 équipe inscrite</span>
+    </div>
+  </section>
+
+  <!-- FORMULAIRE -->
+  <section class="panel form-panel">
+    <h2>Inscrire une équipe</h2>
+    <p class="hint" style="margin-bottom:16px;">Une seule personne inscrit toute l'équipe (5 joueurs). Remplis les informations de chaque membre ci-dessous.</p>
+
+    <form id="teamForm">
+      <div id="membersWrap"></div>
+
+      <div class="field checkbox-field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="acceptTraitre" required>
+          <span>Vous acceptez de faire partie d'une équipe avec potentiellement un traître caché.</span>
+        </label>
+      </div>
+
+      <p id="formError" class="error"></p>
+      <div style="text-align:center;margin-top:8px;">
+        <button type="submit" class="btn" id="submitBtn">Inscrire l'équipe</button>
+      </div>
+      <div id="cloudStatus" class="cloud-status" style="display:none;"></div>
+    </form>
+  </section>
+
+  <!-- LISTE DES ÉQUIPES -->
+  <section class="panel teams-panel">
+    <h2>Équipes inscrites</h2>
+    <div id="teamsList" class="teams-list">
+      <p class="muted" id="emptyTeams">Aucune équipe inscrite pour le moment.</p>
+    </div>
+  </section>
+
+  <footer>Événement organisé par la Section Seimei · Sunagakure</footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
