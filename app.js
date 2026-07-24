@@ -48,6 +48,8 @@
               '<option value="">— Choisir —</option>' +
               '<option value="Genin">Genin</option>' +
               '<option value="Chunin">Chunin</option>' +
+              '<option value="Konin">Konin</option>' +
+              '<option value="Tokubetsu-jonin">Tokubetsu-jonin</option>' +
               '<option value="Jonin">Jonin</option>' +
             '</select>' +
           '</div>' +
